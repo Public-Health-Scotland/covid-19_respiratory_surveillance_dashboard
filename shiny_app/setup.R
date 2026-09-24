@@ -161,7 +161,29 @@ cases_agegpp_colours <- c("#A8CCE8", "#12436D", "#28A197", "#801650",
 
 
 # Include week 53?
-include_week_53 <- TRUE
+#include_week_53 <- TRUE
+
+# Identify the latest two seasons displayed
+seasons_to_check <- tail(all_seasons, 2)
+
+# Include week 53 if either displayed season contains it
+# include_week_53 <- Respiratory_Pathogens_MEM_Scot %>%
+#   filter(Season %in% seasons_to_check) %>%
+#   summarise(
+#     include = any(as.numeric(ISOweek) == 53, na.rm = TRUE)
+#   ) %>%
+#   pull(include)
+
+names(Respiratory_Pathogens_MEM_Scot)
+
+seasons_to_check <- tail(all_seasons, 2)
+
+include_week_53 <- any(
+  Respiratory_Pathogens_MEM_Scot %>%
+    filter(Season %in% seasons_to_check) %>%
+    pull(ISOWeek) == 53,
+  na.rm = TRUE
+)
 
 # If week 53 is present, should lines with no week 53 be continuous or have a gap?
 # TRUE for gap, FALSE for continuous
