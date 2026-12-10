@@ -5,6 +5,31 @@ create_euromomo_mem_linechart <- function(data,
                                           value_variable = "ZScore",
                                           y_axis_title = "Z-score") {
   
+  # ### Create test data
+  # data_2526 <- data %>%
+  #   filter(Season == "2025/26") %>%
+  #   mutate(Weekord = ifelse(ISOWeek < 40, Weekord+1, Weekord))
+  # 
+  # data_2526_wk53 <- data_2526 %>%
+  #   filter(ISOWeek == 52) %>%
+  #   mutate(ISOWeek = 53,
+  #          Weekord = 14)
+  # 
+  # data <- data %>%
+  #   filter(Season != "2025/26") %>%
+  #   bind_rows(data_2526) %>%
+  #   bind_rows(data_2526_wk53) %>%
+  #   arrange(Season, Year, ISOWeek)
+  # ####################
+  
+  # Drop week 53 if required
+  if(!include_week_53){
+    
+    data = data %>%
+      filter(ISOWeek != 53)
+    
+  }
+  
   # Latest reporting week
   latest_week <- data %>%
     tail(1) %>%
@@ -56,7 +81,7 @@ create_euromomo_mem_linechart <- function(data,
   
   # Wrangle data
   data <- data %>%
-    filter(ISOWeek != 53) %>%
+    #filter(ISOWeek != 53) %>%
     filter(Season %in% seasons) %>%
     select(
       Season,
@@ -67,7 +92,53 @@ create_euromomo_mem_linechart <- function(data,
       ActivityLevelDelay,
       new_row
     ) %>%
-    arrange(Season, Weekord) %>%
+    arrange(Season, Weekord) 
+  
+  # Add in missing week 53 if required (will create gaps in graphs)
+  if(include_week_53 & non_week_53_gap){
+    
+    # Season with week 53
+    data_week_53 <- data %>%
+      filter(ISOWeek == 53)
+    
+    # If no rows, add in for all seasons
+    if(nrow(data_week_53) == 0){
+      
+      # Select season that needs updated
+      data_updated <- data %>%
+        mutate(Weekord = ifelse(ISOWeek < 40, Weekord + 1, Weekord))
+      
+    } else{
+      
+      # Select season that needs updated
+      data_updated <- data %>%
+        filter(Season != unique(data_week_53$Season)) %>%
+        mutate(Weekord = ifelse(ISOWeek < 40, Weekord + 1, Weekord))
+      
+    }
+    
+    # Create week 53 data
+    data_updated_wk53 <- data_updated %>%
+      filter(ISOWeek == 52) %>%
+      mutate(ISOWeek = 53,
+             Weekord = 14,
+             Value = NA,
+             ActivityLevel = "NA")
+    
+    # Add data in
+    data_updated <- bind_rows(data_updated, data_updated_wk53) %>%
+      arrange(Season, Weekord)
+    
+    # Update data
+    data <- data %>%
+      filter(!Season %in% unique(data_updated$Season)) %>%
+      bind_rows(data_updated) %>%
+      mutate(ActivityLevel = factor(ActivityLevel, levels = activity_levels)) %>%
+      arrange(Season, Weekord)
+    
+  }
+  
+  data = data %>%
     mutate(
       ISOWeek = as.character(ISOWeek),
       ISOWeek = factor(
@@ -867,7 +938,7 @@ create_euromomo_mem_heatmap <- function(data,
       shapes = apply(
         expand.grid(
           x = c(
-            0.5:51.5,
+            0.5:(max(mem_isoweeks)-0.5),
             (length(data_breakdown) - 0.5):
               (length(data_breakdown) + 0.5)
           ),
