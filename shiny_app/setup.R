@@ -144,7 +144,7 @@ activity_levels <- c("Baseline", "Low", "Medium", "High", "Very high", "NA")
 euromomo_activity_levels <- c("Baseline", "Above baseline")
 
 # Colours for thresholds
-activity_level_colours <- c("#F3E79A", "#F9B282", "#ED7C97", "#BC5AA9", "#704D9E",, phs_colours("phs-liberty-10"))
+activity_level_colours <- c("#F3E79A", "#F9B282", "#ED7C97", "#BC5AA9", "#704D9E", phs_colours("phs-liberty-10"))
 
 # Activity levels   for euromomo - not used, uses the generic levels above
 #euromomo_activity_levels <- c("Baseline", "Low", "Medium", "High", "Very High", "Reporting delay")
